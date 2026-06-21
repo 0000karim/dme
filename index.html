@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Declarações | DME Canhamela</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gov-blue-dark: #002366;
+            --gov-blue-main: #0B3C95;
+            --gov-blue-light: #EEF4FF;
+            --gov-gold: #D4AF37;
+            --gov-gold-hover: #B8952B;
+            
+            --surface-bg: #F8FAFC;
+            --surface-card: #FFFFFF;
+            
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            
+            --status-pending: #EF4444;
+            --status-pending-bg: #FEE2E2;
+            --status-ready: #10B981;
+            --status-ready-bg: #D1FAE5;
+            --status-cancel: #64748B;
+            --status-cancel-bg: #F1F5F9;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--surface-bg);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Cabeçalho Institucional Responsivo */
+        .gov-header {
+            background: linear-gradient(135deg, var(--gov-blue-dark) 0%, #06163A 100%);
+            color: #FFFFFF;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--gov-gold);
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+
+        .gov-header .coat-of-arms {
+            width: 70px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .gov-header h2 {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gov-gold);
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        .gov-header h3 {
+            font-size: 1.05rem;
+            font-weight: 500;
+            opacity: 0.85;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .gov-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-top: 10px;
+            line-height: 1.2;
+        }
+
+        /* Barra de Navegação Adaptável */
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            background-color: var(--surface-card);
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        nav button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        nav button:hover {
+            background-color: var(--gov-blue-light);
+            color: var(--gov-blue-main);
+        }
+
+        nav button.active {
+            background-color: var(--gov-blue-main);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(11, 60, 149, 0.25);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 24px auto;
+            padding: 0 16px;
+            flex: 1;
+        }
+
+        /* Painéis */
+        .panel {
+            display: none;
+            background: var(--surface-card);
+            padding: 30px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(15, 23, 42, 0.04);
+            animation: cubicBezierSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes cubicBezierSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            margin-bottom: 24px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 16px;
+        }
+
+        .panel-header h3 {
+            color: var(--gov-blue-dark);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .panel-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        /* Grelhas Otimizadas e Responsivas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: var(--radius-md);
+            background: var(--surface-bg);
+            border-left: 5px solid var(--text-muted);
+            transition: var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-card.pending-box { border-left-color: var(--status-pending); background-color: #FFF5F5; }
+        .stat-card.ready-box { border-left-color: var(--status-ready); background-color: #E6FFFA; }
+        .stat-card.cancel-box { border-left-color: var(--status-cancel); background-color: #F8FAFC; }
+
+        .stat-card h5 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); font-weight: 700; }
+        .stat-card p { font-size: 2rem; font-weight: 800; margin-top: 6px; color: var(--text-primary); }
+
+        /* Estrutura de Formulários Inteligente */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+        
+        .required-mark { color: var(--status-pending); margin-left: 2px; }
+
+        input, select {
+            padding: 12px 14px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            background-color: #FFFFFF;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--gov-blue-main);
+            box-shadow: 0 0 0 4px rgba(11, 60, 149, 0.12);
+        }
+
+        /* Componentes de Pesquisa Combinados */
+        .search-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Botões Estilizados */
+        .btn-primary {
+            background-color: var(--gov-blue-main);
+            color: #FFFFFF;
+            border: none;
+            padding: 14px 28px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(11, 60, 149, 0.15);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--gov-blue-dark);
+            box-shadow: 0 6px 20px rgba(11, 60, 149, 0.25);
+        }
+        
+        .btn-search {
+            background-color: var(--gov-gold);
+            color: var(--gov-blue-dark);
+            border: none;
+            padding: 14px 28px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .btn-search:hover {
+            background-color: var(--gov-gold-hover);
+            color: #FFF;
+        }
+
+        /* Proteção de Tabelas em Dispositivos Móveis */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid #E2E8F0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #FFFFFF;
+            text-align: left;
+            min-width: 600px; /* Garante legibilidade em ecrãs pequenos */
+        }
+
+        th {
+            background-color: #F8FAFC;
+            color: var(--text-secondary);
+            padding: 14px 16px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #F8FAFC; }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.pendente { background-color: var(--status-pending-bg); color: var(--status-pending); }
+        .status.pronta { background-color: var(--status-ready-bg); color: var(--status-ready); }
+        .status.cancelada { background-color: var(--status-cancel-bg); color: var(--status-cancel); }
+
+        .btn-action {
+            border: none;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(0,35,102,0.1);
+            border-radius: 50%;
+            border-top-color: var(--gov-blue-main);
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Visualização do Documento Oficial */
+        .preview-doc {
+            border: 1px solid #E2E8F0;
+            padding: 30px 20px;
+            margin-top: 30px;
+            background: #FFFFFF;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            line-height: 1.8;
+            color: #000000;
+        }
+
+        .doc-header { text-align: center; font-weight: bold; margin-bottom: 24px; font-size: 10pt; }
+        .doc-header img { width: 65px; height: auto; margin-bottom: 10px; }
+        .doc-header p { margin-bottom: 2px; font-family: 'Arial', sans-serif; }
+        .doc-title { font-size: 14pt; text-decoration: underline; font-weight: bold; margin-top: 20px; margin-bottom: 30px; text-align: center; font-family: 'Arial', sans-serif; }
+        .doc-body { text-align: justify; font-size: 11pt; font-family: 'Arial', sans-serif; margin-bottom: 24px; }
+        .doc-footer { text-align: right; margin-top: 40px; font-size: 11pt; font-family: 'Arial', sans-serif; }
+        
+        .login-box { max-width: 420px; margin: 40px auto; background: #FFFFFF; padding: 30px 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); text-align: center; border: 1px solid #E2E8F0;}
+
+        /* Media Queries para Ajustes Finos (Móvel e Tablet) */
+        @media (min-width: 600px) {
+            .search-container {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+            .search-container .form-group {
+                flex: 1;
+            }
+            .preview-doc {
+                padding: 60px;
+            }
+            .doc-header img { width: 85px; }
+            .doc-header { font-size: 11pt; }
+            .doc-title { font-size: 16pt; }
+            .doc-body { font-size: 12pt; text-indent: 1.5cm; }
+        }
+
+        @media (max-width: 768px) {
+            .gov-header { padding: 30px 16px; }
+            .gov-header h1 { font-size: 1.4rem; }
+            nav { padding: 8px; }
+            nav button { width: 100%; justify-content: center; padding: 10px; }
+            .panel { padding: 20px 16px; }
+        }
+
+        /* REGRAS DE IMPRESSÃO PROFISSIONAL A4 */
+        @media print {
+            body { background: #FFF; color: #000; }
+            .gov-header, nav, .panel-header, form, .search-container, .table-responsive, .login-box, .stats-grid, .btn-action, #adminFilterField {
+                display: none !important;
+            }
+            .container { margin: 0; padding: 0; width: 100%; max-width: 100%; }
+            .panel { padding: 0; border: none; box-shadow: none; background: transparent; display: block !important; }
+            .preview-doc { display: block !important; border: none; box-shadow: none; padding: 0; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gov-header">
+        <img class="coat-of-arms" src="brasao.jpg" alt="Insígnia da República de Angola">
+        <h2>República de Angola</h2>
+        <h3>Governo Provincial de Benguela</h3>
+        <h1>Administração Municipal da Canhamela</h1>
+        <h3 style="margin-top: 6px; opacity: 0.8; font-size: 0.95rem;">Direcção Municipal da Educação</h3>
+    </div>
+
+    <nav>
+        <button onclick="switchTab('solicitacao')" id="btn-solicitacao" class="active">📝 Solicitar Declaração</button>
+        <button onclick="switchTab('status')" id="btn-status">🔍 Consultar Estado</button>
+        <button onclick="switchTab('admin')" id="btn-admin">💼 Painel de Gestão (DME)</button>
+    </nav>
+
+    <div class="container">
+
+        <div id="panel-solicitacao" class="panel active">
+            <div class="panel-header">
+                <h3>Nova Solicitação de Efectividade</h3>
+                <p>Insira com critério os seus dados em total conformidade com os seus documentos oficiais de identificação administrativa.</p>
+            </div>
+            
+            <form id="form-declaracao" onsubmit="salvarSolicitacao(event)">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="nome">Nome Completo:<span class="required-mark">*</span></label>
+                        <input type="text" id="nome" required placeholder="Insira o nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="dataNascimento">Data de Nascimento:<span class="required-mark">*</span></label>
+                        <input type="date" id="dataNascimento" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="pai">Nome do Pai:</label>
+                        <input type="text" id="pai" required placeholder="Nome completo do pai">
+                    </div>
+                    <div class="form-group">
+                        <label for="mae">Nome da Mãe:</label>
+                        <input type="text" id="mae" required placeholder="Nome completo da mãe">
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="naturalidade">Natural de (Comuna/Bairro):</label>
+                        <input type="text" id="naturalidade" required placeholder="Ex: Zona Comercial">
+                    </div>
+                    <div class="form-group">
+                        <label for="municipio">Município de:</label>
+                        <input type="text" id="municipio" required placeholder="Ex: Canhamela">
+                    </div>
+                    <div class="form-group">
+                        <label for="provincia">Província de:</label>
+                        <select id="provincia" required>
+                            <option value="">Selecione...</option>
+                            <option value="Bengo">Bengo</option>
+                            <option value="Benguela" selected>Benguela</option>
+                            <option value="Bié">Bié</option>
+                            <option value="Cabinda">Cabinda</option>
+                            <option value="Cunene">Cunene</option>
+                            <option value="Huambo">Huambo</option>
+                            <option value="Huíla">Huíla</option>
+                            <option value="Kuando Kubango">Kuando Kubango</option>
+                            <option value="Kuanza Norte">Kuanza Norte</option>
+                            <option value="Kuanza Sul">Kuanza Sul</option>
+                            <option value="Luanda">Luanda</option>
+                            <option value="Lunda Norte">Lunda Norte</option>
+                            <option value="Lunda Sul">Lunda Sul</option>
+                            <option value="Malanje">Malanje</option>
+                            <option value="Moxico">Moxico</option>
+                            <option value="Namibe">Namibe</option>
+                            <option value="Uíge">Uíge</option>
+                            <option value="Zaire">Zaire</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="bi">Nº do BI:<span class="required-mark">*</span></label>
+                        <input type="text" id="bi" required placeholder="Ex: 000000000BA000">
+                    </div>
+                    <div class="form-group">
+                        <label for="biData">Passado aos (Data do BI):</label>
+                        <input type="date" id="biData" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenteNum">Nº de Agente:<span class="required-mark">*</span></label>
+                        <input type="text" id="agenteNum" required placeholder="Ex: 859403">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="tipoFuncionario">Carreira / Cargo Detalhado:</label>
+                    <select id="tipoFuncionario" required>
+                        <option value="">Selecione o enquadramento...</option>
+                        <option value="Auxiliar da Acção Educativa">Auxiliar da Acção Educativa</option>
+                        <option value="Professor do Ensino Primário Auxiliar do 6º Grau">Professor do Ensino Primário Auxiliar do 6º Grau</option>
+                        <option value="Professor do Ensino Primário do 13º Grau">Professor do Ensino Primário do 13º Grau</option>
+                        <option value="Professor do Ensino Primário Diplomado do 10º Grau">Professor do Ensino Primário Diplomado do 10º Grau</option>
+                        <option value="Professor do Ensino Secundário Técnico do 11º Grau">Professor do Ensino Secundário Técnico do 11º Grau</option>
+                        <option value="Professor do Ensino Secundário do 13º Grau">Professor do Ensino Secundário do 13º Grau</option>
+                        <option value="Técnico Médio de 3ª Classe">Técnico Médio de 3ª Classe</option>
+                        <option value="Especialista de 1ª Classe">Especialista de 1ª Classe</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="dataAdmissao">Data de Admissão:</label>
+                        <input type="date" id="dataAdmissao" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="escola">Escola / Posto de Trabalho:</label>
+                        <select id="escola" required>
+                            <option value="">Selecione o estabelecimento...</option>
+                            <option value="Direcção Municipal da Educação - Canhamela">Direcção Municipal da Educação - Canhamela</option>
+                            <option value="Escola Primária Nº 8043 BLA Cuaunga - Canhamela">Escola Primária Nº 8043 BLA Cuaunga - Canhamela</option>
+                            <option value="Escola Primária Nº 1024 - Canhamela">Escola Primária Nº 1024 - Canhamela</option>
+                            <option value="Complexo Escolar do I e II Ciclo de Canhamela">Complexo Escolar do I e II Ciclo de Canhamela</option>
+                            <option value="Escola Primária e Secundária de Canhamela">Escola Primária e Secundária de Canhamela</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="salario">Salário Base Mensal (Kz):</label>
+                        <input type="text" id="salario" required placeholder="Ex: 269.828,70">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="salarioExtenso">Salário por Extenso:</label>
+                    <input type="text" id="salarioExtenso" required placeholder="Escreva o montante salarial por extenso...">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="destino">Fins a que se destina:</label>
+                    <select id="destino" required>
+                        <option value="Efeitos Legais" selected>Efeitos Legais</option>
+                        <option value="Fins de Crédito Bancário">Fins de Crédito Bancário</option>
+                        <option value="Fins de Segurança Social (INSS)">Fins de Segurança Social (INSS)</option>
+                        <option value="Continuidade de Estudos">Continuidade de Estudos</option>
+                        <option value="Apresentação em Instituição Pública">Apresentação em Instituição Pública</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="btn-form-submit" class="btn-primary">Submeter Requerimento Oficial</button>
+            </form>
+        </div>
+
+        <div id="panel-status" class="panel">
+            <div class="panel-header">
+                <h3>Acompanhar Trâmite de Processo</h3>
+                <p>Introduza obrigatoriamente o seu <strong>Número de Agente</strong> e clique em consultar para verificar o estado de validação.</p>
+            </div>
+            
+            <div class="search-container">
+                <div class="form-group">
+                    <label for="searchField">Nº de Agente do Funcionário:</label>
+                    <input type="text" id="searchField" placeholder="Insira o seu código identificador de agente...">
+                </div>
+                <button onclick="buscarStatus()" class="btn-search">Consultar Estado</button>
+            </div>
+            
+            <div id="consulta-loader" class="spinner"></div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Carreira / Cargo</th>
+                            <th>Nº Agente</th>
+                            <th>Estado Atual</th>
+                            <th>Nota de Despacho</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-status">
+                        <tr>
+                            <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 30px 0;">
+                                O ecrã aguarda a digitação do número de agente e o respetivo clique em "Consultar Estado".
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-login-admin" class="panel">
+            <div class="login-box">
+                <h3 style="color: var(--gov-blue-dark); margin-bottom: 12px; font-weight: 700;">Autenticação Restrita</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Apenas pessoal autorizado da Direcção Municipal de Educação.</p>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <input type="password" id="senhaAdmin" placeholder="Insira a chave de acesso">
+                </div>
+                <button onclick="verificarSenha()" class="btn-primary">Validar Credenciais</button>
+            </div>
+        </div>
+
+        <div id="panel-admin" class="panel">
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div>
+                    <h3>Mesa de Trabalho - Homologação</h3>
+                    <p style="margin-top: 4px;">Entidade Decisora: <strong>José Cassicato Gomes</strong> (Director Municipal)</p>
+                </div>
+                <button onclick="logoutAdmin()" class="btn-action" style="background-color: #EF4444; color: white; padding: 10px 20px;">Terminar Sessão</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card pending-box">
+                    <h5>Aguardando Despacho</h5>
+                    <p id="count-pendentes">0</p>
+                </div>
+                <div class="stat-card ready-box">
+                    <h5>Documentos Emitidos</h5>
+                    <p id="count-emitidos">0</p>
+                </div>
+                <div class="stat-card cancel-box">
+                    <h5>Processos Cancelados</h5>
+                    <p id="count-cancelados">0</p>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                <h4 style="font-size: 1.1rem; color: var(--gov-blue-dark); font-weight: 700;">Processos Entrados na Plataforma</h4>
+                <input type="text" id="adminFilterField" onkeyup="filtrarTabelaAdmin()" placeholder="Filtrar por nome ou agente..." style="padding: 8px 16px; font-size: 0.85rem; width: 260px; height: 38px;">
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Funcionário Requerente</th>
+                            <th>Nº Agente</th>
+                            <th>Estado Administrativo</th>
+                            <th style="text-align: right;">Ações de Expediente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-admin">
+                        </tbody>
+                </table>
+            </div>
+
+            <div id="documento-admin-view" class="preview-doc" style="display: none;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let adminAutenticado = false;
+
+        if (!localStorage.getItem('solicitacoes')) {
+            localStorage.setItem('solicitacoes', JSON.stringify([]));
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            
+            if(tabName === 'solicitacao') {
+                document.getElementById('panel-solicitacao').classList.add('active');
+                document.getElementById('btn-solicitacao').classList.add('active');
+            } else if(tabName === 'status') {
+                document.getElementById('panel-status').classList.add('active');
+                document.getElementById('btn-status').classList.add('active');
+                limparEcraConsulta();
+            } else if(tabName === 'admin') {
+                document.getElementById('btn-admin').classList.add('active');
+                if (adminAutenticado) {
+                    document.getElementById('panel-admin').classList.add('active');
+                    carregarAdmin();
+                } else {
+                    document.getElementById('panel-login-admin').classList.add('active');
+                }
+            }
+        }
+
+        function limparEcraConsulta() {
+            document.getElementById('searchField').value = '';
+            document.getElementById('corpo-tabela-status').innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 30px 0;">O ecrã aguarda a digitação do número de agente e o respetivo clique em "Consultar Estado".</td></tr>';
+            document.getElementById('consulta-loader').style.display = 'none';
+        }
+
+        function verificarSenha() {
+            const senhaInput = document.getElementById('senhaAdmin').value;
+            if(senhaInput === "@1234") {
+                adminAutenticado = true;
+                document.getElementById('senhaAdmin').value = "";
+                switchTab('admin');
+            } else {
+                alert('Acesso negado. Palavra-passe administrativa incorreta.');
+            }
+        }
+
+        function logoutAdmin() {
+            adminAutenticado = false;
+            switchTab('solicitacao');
+        }
+
+        function formatarData(dataString) {
+            if(!dataString) return "";
+            const partes = dataString.split('-');
+            const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            return `${partes[2]} de ${meses[parseInt(partes[1]) - 1]} de ${partes[0]}`;
+        }
+
+        function salvarSolicitacao(e) {
+            e.preventDefault();
+            // Implementação da sua lógica de salvar continuaria aqui...
+            alert('Formulário enviado com sucesso!');
+        }
+    </script>
+</body>
+</html>
